@@ -60,7 +60,7 @@ def test_env_reset_warm_start(dummy_audio, v2_predictor_ckpt):
 
 def test_env_rejects_legacy_predictor_checkpoint():
     from common.checkpoint import IncompatibleCheckpointError
-    legacy = Path("checkpoints/best_model.pth")
+    legacy = Path("trained_models/legacy/checkpoints/best_model.pth")
     if not legacy.exists():
         pytest.skip("legacy checkpoint not present")
     with pytest.raises(IncompatibleCheckpointError):

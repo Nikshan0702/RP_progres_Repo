@@ -7,18 +7,18 @@ from pathlib import Path
 import pytest
 import torch
 
-from routefiles.audio_io import load_audio
+from common.audio_io import load_audio
 from common.losses import MultiResolutionSTFTLoss
 from dapn.dapn import DAPN
 from dataset import migrate_to_current_dsp as mig
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "dataset/synthetic/val/metadata.jsonl"
+SRC = ROOT / "data/synthetic/val/metadata.jsonl"
 
 
 @pytest.fixture
 def out_dir():
-    d = ROOT / "dataset" / "_pytest_migration"
+    d = ROOT / "data" / "_pytest_migration"
     shutil.rmtree(d, ignore_errors=True)
     yield d
     shutil.rmtree(d, ignore_errors=True)
@@ -36,7 +36,7 @@ def test_migration_is_nondestructive_and_documents_the_mismatch(out_dir):
     assert hashlib.sha256(SRC.read_bytes()).hexdigest() == before
     assert hashlib.sha256((ROOT / first_wet).read_bytes()).hexdigest() == wet_hash
     rows = [json.loads(l) for l in open(out_dir / "val" / "metadata.jsonl")]
-    assert rows[0]["wet_path"].startswith("dataset/_pytest_migration/") and rows[0]["source_wet_path"] == first_wet
+    assert rows[0]["wet_path"].startswith("data/_pytest_migration/") and rows[0]["source_wet_path"] == first_wet
     assert all(r["dsp_fingerprint"] == man["dsp_fingerprint"] and r["chain_sequence"] for r in rows)
     # re-rendering with the current DAPN reproduces the migrated wet up to 16-bit quantisation. The MR-STFT log
     # term makes that noise floor ~0.08-0.1 on quiet passages (same floor as old-DSP vs old-wet), vs ~1.2 mismatch.
@@ -52,7 +52,7 @@ def test_migration_is_nondestructive_and_documents_the_mismatch(out_dir):
 
 def test_migration_refuses_to_overwrite_original_dataset():
     with pytest.raises(SystemExit):
-        mig.main(["--metadata", str(SRC), "--out", "dataset/synthetic", "--split", "val", "--limit", "1"])
+        mig.main(["--metadata", str(SRC), "--out", "data/synthetic", "--split", "val", "--limit", "1"])
     with pytest.raises(SystemExit):
         mig.main(["--metadata", str(SRC), "--out", "/tmp/elsewhere", "--split", "val", "--limit", "1"])
 

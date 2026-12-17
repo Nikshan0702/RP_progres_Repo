@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from routefiles.audio_io import load_audio
+from common.audio_io import load_audio
 from rl.grrl_agent import GRRLAgent
 from rl.visualization.chart_exporter import export_svg_charts
 from rl.visualization.config import DEFAULT_PRESETS
@@ -66,7 +66,7 @@ def test_real_mode_fails_loudly_when_checkpoint_missing(tmp_path, v2_predictor_c
 
 
 def test_legacy_checkpoint_reported_incompatible_not_loaded():
-    legacy = Path("checkpoints/grrl/best_grrl_model.pth")
+    legacy = Path("trained_models/legacy/checkpoints/grrl/best_grrl_model.pth")
     if not legacy.exists():
         pytest.skip("legacy checkpoint absent")
     eng = WorkflowEngine(grrl_ckpt=legacy)

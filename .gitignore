@@ -77,10 +77,7 @@ Thumbs.db
 # ============================================================
 # Model checkpoints, weights, experiment logs
 # ============================================================
-checkpoints/
-checkpointsNew/
-checkpoints_v2/
-checkpoints_v2_smoke/
+trained_models/
 weights/
 wandb/
 runs/
@@ -98,14 +95,11 @@ logs/
 # ============================================================
 # Datasets & raw audio (tens of GB)
 # ============================================================
-musdb18hq/
-slakh_training_package/
+src/slakh_training_package/
 *slakh*/
 *Slakh*/
 **/newData/
-dataset/synthetic*/
-dataset/_pytest_migration/
-sample/
+data/*
 
 # ============================================================
 # Archives & local bundles
@@ -132,12 +126,14 @@ output/
 outputs/
 temp/
 tmp/
-Testing/
-rl/visualization/temp/
-results/**/*.wav
+src/rl/visualization/temp/
+results/*
+!results/.gitkeep
 testFile_details.json
 
 # Small fixtures required by the test suite (already tracked)
-!audio/dry.wav
-!audio/wet.wav
-!audio/testFile.wav
+!data/test_audio/
+data/test_audio/*
+!data/test_audio/dry.wav
+!data/test_audio/wet.wav
+!data/test_audio/testFile.wav

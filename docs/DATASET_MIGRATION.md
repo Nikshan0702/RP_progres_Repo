@@ -2,7 +2,7 @@
 
 ## Finding (reproducible)
 
-The wet audio in `dataset/synthetic/{train,val}` was rendered by the **pre-repair DSP**. Re-rendering each
+The wet audio in `data/synthetic/{train,val}` was rendered by the **pre-repair DSP**. Re-rendering each
 record's stored dry audio + stored normalized chain parameters, and scoring against the stored wet audio with
 the multi-resolution STFT loss (lower = closer):
 
@@ -27,16 +27,16 @@ incompatible (`common.checkpoint`, schema v2).
 
 ```bash
 # 1. re-render wet audio from stored dry audio + stored chains with the CURRENT DAPN (~0.1 s / sample)
-python -m dataset.migrate_to_current_dsp --metadata dataset/synthetic/train/metadata.jsonl --out dataset/synthetic_v2 --split train
-python -m dataset.migrate_to_current_dsp --metadata dataset/synthetic/val/metadata.jsonl   --out dataset/synthetic_v2 --split val
+PYTHONPATH=src python -m dataset.migrate_to_current_dsp --metadata data/synthetic/train/metadata.jsonl --out data/synthetic_v2 --split train
+PYTHONPATH=src python -m dataset.migrate_to_current_dsp --metadata data/synthetic/val/metadata.jsonl   --out data/synthetic_v2 --split val
 # 2. carve a track-disjoint checkpoint-selection split and a final TEST split out of val
-python -m dataset.make_splits --metadata dataset/synthetic_v2/val/metadata.jsonl \
-    --train_metadata dataset/synthetic_v2/train/metadata.jsonl --out dataset/synthetic_v2
+PYTHONPATH=src python -m dataset.make_splits --metadata data/synthetic_v2/val/metadata.jsonl \
+    --train_metadata data/synthetic_v2/train/metadata.jsonl --out data/synthetic_v2
 ```
 
 Outputs per split: `metadata.jsonl` (same schema + `source_wet_path`, `dsp_fingerprint`, `legacy_vs_new_mrstft`),
 `manifest.json` (DSP fingerprint, git commit, source hash, mismatch statistics, failures), `audio/*_wet.wav`.
-Dry audio is referenced from the source dataset. The migration refuses to write inside `dataset/synthetic/` or outside the repo.
+Dry audio is referenced from the source dataset. The migration refuses to write inside `data/synthetic/` or outside the repo.
 `dsp_fingerprint` (hash of `dapn/**/*.py` + both YAML configs) lets training/evaluation detect data rendered by a different DSP.
 
 Cost (measured here): ≈ 0.1 s/record → ≈ 8 min and ≈ 0.8 GB for the 4 500 records.
@@ -44,7 +44,7 @@ Cost (measured here): ≈ 0.1 s/record → ≈ 8 min and ≈ 0.8 GB for the 4 50
 ## Status
 
 The full migration has **not** been run automatically. Smoke-scale subsets (600 train / 120 val) were migrated into
-`dataset/synthetic_v2_smoke/` to verify the pipeline end to end; they are not sufficient for research claims.
+`data/synthetic_v2_smoke/` to verify the pipeline end to end; they are not sufficient for research claims.
 
 ## Remaining dataset limitations
 

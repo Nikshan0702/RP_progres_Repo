@@ -85,7 +85,7 @@ def test_evaluation_records_errors_instead_of_hiding_them():
 
 def tiny_metadata(tmp_path, n_train=6, n_val=4):
     def take(split, n):
-        rows = [json.loads(l) for l in open(ROOT / f"dataset/synthetic/{split}/metadata.jsonl")][:n]
+        rows = [json.loads(l) for l in open(ROOT / f"data/synthetic/{split}/metadata.jsonl")][:n]
         p = tmp_path / f"{split}.jsonl"; p.write_text("\n".join(json.dumps(r) for r in rows)); return p
     return take("train", n_train), take("val", n_val)
 
@@ -160,7 +160,7 @@ def test_missing_dataset_is_an_error_without_flag(tmp_path):
 
 def test_legacy_checkpoint_dir_is_protected():
     with pytest.raises(SystemExit):
-        tg.train(tg.build_parser().parse_args(["--checkpoint-dir", str(ROOT / "checkpoints" / "grrl")]))
+        tg.train(tg.build_parser().parse_args(["--checkpoint-dir", str(ROOT / "trained_models" / "legacy" / "checkpoints" / "grrl")]))
 
 
 def test_truncation_is_bootstrapped_in_training_loop(tmp_path, monkeypatch):

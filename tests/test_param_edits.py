@@ -89,7 +89,7 @@ def test_training_records_edit_mode_and_resume_rejects_mismatch(tmp_path):
     import rl.train_grrl as tg
     root = Path(__file__).resolve().parent.parent
     def take(split, n):
-        rows = [json.loads(l) for l in open(root / f"dataset/synthetic/{split}/metadata.jsonl")][:n]
+        rows = [json.loads(l) for l in open(root / f"data/synthetic/{split}/metadata.jsonl")][:n]
         p = tmp_path / f"{split}.jsonl"; p.write_text("\n".join(json.dumps(r) for r in rows)); return str(p)
     base = ["--total-timesteps", "64", "--rollout-steps", "32", "--eval-freq", "32", "--eval-episodes", "2", "--max-chain-length", "3",
             "--max-episode-steps", "6", "--train-metadata", take("train", 4), "--val-metadata", take("val", 3), "--checkpoint-dir", str(tmp_path / "ck")]

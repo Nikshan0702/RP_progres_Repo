@@ -8,20 +8,20 @@
 
 ## ⚡ Quick Test Commands Reference (`test1` – `test10`)
 
-All 10 test audio pairs are in `sample/`. For full details, see [**`COMMANDS_README.md`**](./COMMANDS_README.md).
+All 10 test audio pairs are in `data/samples/`. For full details, see [**`COMMANDS_README.md`**](./docs/COMMANDS_README.md).
 
 | Test Name | Effects | Prediction Command | RL Execution Command |
 | :--- | :--- | :--- | :--- |
-| **`test1`** | `EQ` | `python3 predict_fx.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav` | `python3 rl/process_pair.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav --output results/test1_output.wav` |
-| **`test2`** | `Compressor` | `python3 predict_fx.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav` | `python3 rl/process_pair.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav --output results/test2_output.wav` |
-| **`test3`** | `Reverb` | `python3 predict_fx.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav` | `python3 rl/process_pair.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav --output results/test3_output.wav` |
-| **`test4`** | `EQ ➔ Comp` | `python3 predict_fx.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav` | `python3 rl/process_pair.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav --output results/test4_output.wav` |
-| **`test5`** | `Comp ➔ EQ` | `python3 predict_fx.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav` | `python3 rl/process_pair.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav --output results/test5_output.wav` |
-| **`test6`** | `Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav` | `python3 rl/process_pair.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav --output results/test6_output.wav` |
-| **`test7`** | `EQ ➔ Reverb` | `python3 predict_fx.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav` | `python3 rl/process_pair.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav --output results/test7_output.wav` |
-| **`test8`** ★ | `EQ ➔ Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav` | `python3 rl/process_pair.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav --output results/test8_output.wav` |
-| **`test9`** | `Comp ➔ EQ ➔ Reverb` | `python3 predict_fx.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav` | `python3 rl/process_pair.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav --output results/test9_output.wav` |
-| **`test10`** | `EQ ➔ Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav` | `python3 rl/process_pair.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav --output results/test10_output.wav` |
+| **`test1`** | `EQ` | `python3 src/scripts/predict_fx.py --dry data/samples/test1_dry.wav --wet data/samples/test1_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test1_dry.wav --wet data/samples/test1_wet.wav --output results/test1_output.wav` |
+| **`test2`** | `Compressor` | `python3 src/scripts/predict_fx.py --dry data/samples/test2_dry.wav --wet data/samples/test2_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test2_dry.wav --wet data/samples/test2_wet.wav --output results/test2_output.wav` |
+| **`test3`** | `Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test3_dry.wav --wet data/samples/test3_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test3_dry.wav --wet data/samples/test3_wet.wav --output results/test3_output.wav` |
+| **`test4`** | `EQ ➔ Comp` | `python3 src/scripts/predict_fx.py --dry data/samples/test4_dry.wav --wet data/samples/test4_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test4_dry.wav --wet data/samples/test4_wet.wav --output results/test4_output.wav` |
+| **`test5`** | `Comp ➔ EQ` | `python3 src/scripts/predict_fx.py --dry data/samples/test5_dry.wav --wet data/samples/test5_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test5_dry.wav --wet data/samples/test5_wet.wav --output results/test5_output.wav` |
+| **`test6`** | `Comp ➔ Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test6_dry.wav --wet data/samples/test6_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test6_dry.wav --wet data/samples/test6_wet.wav --output results/test6_output.wav` |
+| **`test7`** | `EQ ➔ Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test7_dry.wav --wet data/samples/test7_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test7_dry.wav --wet data/samples/test7_wet.wav --output results/test7_output.wav` |
+| **`test8`** ★ | `EQ ➔ Comp ➔ Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test8_dry.wav --wet data/samples/test8_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test8_dry.wav --wet data/samples/test8_wet.wav --output results/test8_output.wav` |
+| **`test9`** | `Comp ➔ EQ ➔ Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test9_dry.wav --wet data/samples/test9_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test9_dry.wav --wet data/samples/test9_wet.wav --output results/test9_output.wav` |
+| **`test10`** | `EQ ➔ Comp ➔ Reverb` | `python3 src/scripts/predict_fx.py --dry data/samples/test10_dry.wav --wet data/samples/test10_wet.wav` | `python3 src/rl/process_pair.py --dry data/samples/test10_dry.wav --wet data/samples/test10_wet.wav --output results/test10_output.wav` |
 
 *For Cold-Start (sequential multi-step execution from scratch), add `--cold-start` to any RL command above.*
 
@@ -67,32 +67,38 @@ DAPN provides a clean, PyTorch-native, end-to-end differentiable audio effects e
                     └─────────────────────────┘
 ```
 
-### Module Structure
+### Project Layout
+
+Run every command from the project root.
 
 ```
-├── config/
-│   ├── system_config.yaml      # Sample rate, channels, max duration, chain limits
-│   └── effects_config.yaml     # 8 effect specs: ranges, units, mapping types
-├── common/
-│   ├── audio_types.py          # Canonical types: AudioMeta, EffectParameterSpec
-│   ├── config_loader.py        # Centralized YAML loader with LRU caching
-│   ├── fx_schema.py            # FXChainValidator and FXChainSpec dataclasses
-│   ├── parameter_mapper.py     # Differentiable normalized [0, 1] <-> physical DSP mapper
-│   └── validation.py           # Audio tensor runtime validation (shape, finiteness)
-├── dapn/
-│   ├── base_effect.py          # Abstract BaseEffect class (nn.Module)
-│   ├── fx_chain.py             # Sequential FXChain executor with param_override support
-│   ├── dapn.py                 # Top-level DAPN facade module
-│   └── effects/
-│       ├── eq.py               # Differentiable Parametric Equalizer
-│       ├── compressor.py       # Differentiable Soft-Knee Compressor
-│       ├── delay.py            # Differentiable Tape Delay
-│       └── reverb.py           # Differentiable Schroeder Reverb
-├── audio_io.py                 # Standard WAV I/O (pure Python wave module, outside autograd)
-├── examples/
-│   └── run_basic_dapn.py       # Runnable end-to-end experiment with gradient verification
-└── tests/                      # 78 unit and integration tests (100% pass)
+RP2_A/
+├── src/                        # all code
+│   ├── common/                 # config loader, schema, losses, checkpoints, audio_io.py, paths.py
+│   ├── dapn/                   # differentiable effects (EQ, Compressor, Delay, Reverb, Distortion, Chorus, Flanger)
+│   ├── models/                 # InverseFXNet predictor
+│   ├── rl/                     # GRRL agent, PPO baseline, training, evaluation, dashboard (rl/visualization)
+│   ├── dataset/                # dataset loader, generators, migration, split tools (code only)
+│   ├── scripts/                # train.py, predict_fx.py, evaluate_*.py, compare_models.py, PDF report tools
+│   ├── examples/               # small runnable demos
+│   └── slakh_training_package/ # stand-alone Slakh training package
+├── config/                     # system_config.yaml, effects_config.yaml
+├── data/                       # datasets and audio (git-ignored)
+│   ├── synthetic/  synthetic_v2/  synthetic_v2_smoke/
+│   ├── musdb18hq/  slakh2100_flac_redux/
+│   ├── samples/                # test1..test10 dry/wet/truth pairs
+│   └── test_audio/             # loose test and demo audio
+├── trained_models/             # checkpoints (git-ignored)
+│   ├── checkpoints_v2/         # current predictor + GRRL/PPO checkpoints
+│   ├── checkpoints_v2_smoke/
+│   └── legacy/                 # old-format checkpoints (not loadable by current code)
+├── results/                    # generated outputs
+├── tests/                      # pytest suite (run: python -m pytest)
+└── docs/
 ```
+
+Scripts: `python3 src/scripts/predict_fx.py ...`, `python3 src/rl/process_pair.py ...`.
+Modules: `PYTHONPATH=src python -m rl.train_grrl ...`.
 
 ---
 
@@ -221,7 +227,7 @@ pip install torch torchaudio pyyaml pytest
 
 ### Running the Basic DAPN Experiment
 ```bash
-python examples/run_basic_dapn.py
+python3 src/examples/run_basic_dapn.py
 ```
 
 Expected output:
@@ -231,7 +237,7 @@ Expected output:
 =================================================================
 
 [Step 1] Preparing dry audio...
-  Saved dry signal to: .../audio/dry.wav
+  Saved dry signal to: .../results/basic_dapn/dry.wav
 
 [Step 2] Loading dry audio via audio_io...
   Loaded audio: shape=(1, 22050), sample_rate=44100 Hz
@@ -246,7 +252,7 @@ Expected output:
   Processed audio: shape=(1, 22050), finite=True
 
 [Step 6] Saving wet audio...
-  Saved wet audio to: .../audio/wet.wav
+  Saved wet audio to: .../results/basic_dapn/wet.wav
 
 [Step 7] Computing loss (MSE against half-amplitude dry target)...
   Loss value: 0.029014
@@ -317,16 +323,16 @@ The DSP, predictor, RL, training, checkpoint and dashboard layers were audited a
 * `docs/DATASET_MIGRATION.md` — the shipped wet audio was rendered by the *old* DSP; migration procedure and evidence.
 * `docs/RL_DESIGN.md` — reward components/signs, action contract, bounded Beta policy, warm start, isolation, checkpoints.
 * Legacy `checkpoints/` files are **schema-incompatible** (no order decoder, Gaussian-era policy) and are never loaded;
-  new checkpoints are written to `checkpoints_v2/` (`common/checkpoint.py`, schema v2).
+  new checkpoints are written to `trained_models/checkpoints_v2/` (`common/checkpoint.py`, schema v2).
 
 ```bash
 pip install -r requirements.txt            # exact versions used for verification: environment.lock.txt
 python -m pytest -q                         # full regression suite
-python -m dataset.migrate_to_current_dsp ...  # see docs/DATASET_MIGRATION.md
-python train.py --train_metadata <train> --val_metadata <valsel> --save_dir checkpoints_v2        # ordered predictor
-python -m rl.train_grrl --use-warm-start --predictor-checkpoint checkpoints_v2/best_model.pth ... # GRRL (warm)
-python -m rl.train_grrl ...                                                                       # GRRL (cold)
-python -m rl.train_ppo --predictor-checkpoint checkpoints_v2/best_model.pth ...                   # fixed-slot baseline
-python -m rl.evaluate_protocol --test-metadata <test> --train-metadata <train> ...                # held-out comparison
-python rl/visualize.py --mode real                                                                # dashboard (fails if no v2 checkpoint)
+PYTHONPATH=src python -m dataset.migrate_to_current_dsp ...  # see docs/DATASET_MIGRATION.md
+python3 src/scripts/train.py --train_metadata <train> --val_metadata <valsel> --save_dir trained_models/checkpoints_v2        # ordered predictor
+PYTHONPATH=src python -m rl.train_grrl --use-warm-start --predictor-checkpoint trained_models/checkpoints_v2/best_model.pth ... # GRRL (warm)
+PYTHONPATH=src python -m rl.train_grrl ...                                                                       # GRRL (cold)
+PYTHONPATH=src python -m rl.train_ppo --predictor-checkpoint trained_models/checkpoints_v2/best_model.pth ...                   # fixed-slot baseline
+PYTHONPATH=src python -m rl.evaluate_protocol --test-metadata <test> --train-metadata <train> ...                # held-out comparison
+python3 src/rl/visualize.py --mode real                                                                # dashboard (fails if no v2 checkpoint)
 ```

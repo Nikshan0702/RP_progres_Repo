@@ -36,7 +36,7 @@ def test_ppo_eval_leaves_training_env_and_rng_untouched():
 
 def test_ppo_training_smoke_checkpoint_and_resume(tmp_path):
     def take(split, n):
-        rows = [json.loads(l) for l in open(ROOT / f"dataset/synthetic/{split}/metadata.jsonl")][:n]
+        rows = [json.loads(l) for l in open(ROOT / f"data/synthetic/{split}/metadata.jsonl")][:n]
         p = tmp_path / f"{split}.jsonl"; p.write_text("\n".join(json.dumps(r) for r in rows)); return str(p)
     args = tp.build_parser().parse_args(["--total-timesteps", "64", "--rollout-steps", "32", "--eval-freq", "20", "--eval-episodes", "2",
                                          "--train-metadata", take("train", 5), "--val-metadata", take("val", 3),
@@ -53,7 +53,7 @@ def test_ppo_training_smoke_checkpoint_and_resume(tmp_path):
 
 
 def test_legacy_ppo_checkpoint_rejected():
-    legacy = ROOT / "checkpoints/ppo/best_ppo_model.pth"
+    legacy = ROOT / "trained_models/legacy/checkpoints/ppo/best_ppo_model.pth"
     if not legacy.exists():
         pytest.skip("legacy checkpoint absent")
     with pytest.raises(IncompatibleCheckpointError, match="legacy"):

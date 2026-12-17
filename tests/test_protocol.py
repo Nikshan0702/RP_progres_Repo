@@ -25,7 +25,7 @@ def ckpts(tmp_path_factory, v2_predictor_ckpt):
 
 
 def subset(tmp_path, split, n):
-    rows = [json.loads(l) for l in open(ROOT / f"dataset/synthetic/{split}/metadata.jsonl")][:n]
+    rows = [json.loads(l) for l in open(ROOT / f"data/synthetic/{split}/metadata.jsonl")][:n]
     p = tmp_path / f"{split}.jsonl"; p.write_text("\n".join(json.dumps(r) for r in rows)); return p
 
 
@@ -65,8 +65,8 @@ def test_protocol_refuses_train_test_leakage(tmp_path, v2_predictor_ckpt):
 
 
 def test_make_splits_is_track_disjoint_deterministic_and_checks_training(tmp_path):
-    src = ROOT / "dataset/synthetic/val/metadata.jsonl"
-    m1 = make_splits.main(["--metadata", str(src), "--train_metadata", str(ROOT / "dataset/synthetic/train/metadata.jsonl"), "--out", str(tmp_path / "a")])
+    src = ROOT / "data/synthetic/val/metadata.jsonl"
+    m1 = make_splits.main(["--metadata", str(src), "--train_metadata", str(ROOT / "data/synthetic/train/metadata.jsonl"), "--out", str(tmp_path / "a")])
     m2 = make_splits.main(["--metadata", str(src), "--out", str(tmp_path / "b")])
     assert m1["test_tracks"] == m2["test_tracks"] and not set(m1["test_tracks"]) & set(m1["valsel_tracks"])
     assert m1["test_records"] + m1["valsel_records"] == 500 and m1["test_records"] > 0 and m1["valsel_records"] > 0

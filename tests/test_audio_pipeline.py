@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 import pytest
 import torch
-from routefiles.audio_io import load_audio, save_audio, generate_test_tone
+from common.audio_io import load_audio, save_audio, generate_test_tone
 from dapn.dapn import DAPN
 
 
