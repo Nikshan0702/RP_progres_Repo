@@ -18,7 +18,7 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 
 
 def load_audio_from_path(

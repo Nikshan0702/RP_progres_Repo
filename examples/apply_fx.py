@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import torch
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 from dapn.dapn import DAPN
 
 # Preset configurations

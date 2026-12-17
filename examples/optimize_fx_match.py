@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 from dapn.dapn import DAPN
 from common.losses import MultiResolutionSTFTLoss
 
@@ -44,7 +44,7 @@ def main():
     input_path = Path(args.input)
     if not input_path.exists():
         # Fallback to generating a tone if dry.wav is not present
-        from audio_io import generate_test_tone
+        from routefiles.audio_io import generate_test_tone
         print(f"File {input_path} not found. Generating synthetic dry tone...")
         audio_dry, sr = generate_test_tone(duration_seconds=1.0)
     else:

@@ -7,7 +7,7 @@ from common.checkpoint import IncompatibleCheckpointError
 from dataset.dapn_dataset import SUPPORTED_EFFECTS
 from models.inverse_fx_net import InverseFXNet, STOP_TOKEN, PAD_TOKEN, encode_chain_tokens
 from models.predictor_metrics import edit_distance, parameter_mae, sequence_metrics
-from train import order_loss
+from routefiles.train import order_loss
 
 
 def test_token_encoding_pads_and_stops():

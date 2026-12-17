@@ -184,16 +184,23 @@ class InverseFXNet(nn.Module):
         return self.presence_head(emb), self.param_head(emb), logits.masked_fill(used, -1e4)
 
     @torch.no_grad()
-    def decode_order(self, emb: torch.Tensor, min_length: int = 1, max_length: int = NUM_EFFECTS):
+    def decode_order(self, emb: torch.Tensor, min_length: int = 1, max_length: int = NUM_EFFECTS,
+                     allowed_effects: list[str] | set[str] | None = None):
         """Greedy constrained decoding. Returns (tokens list[list[int]], step probabilities).
 
         STOP is masked until ``min_length`` effects were emitted and forced at ``max_length``;
         emitted effects are masked (no repeats). Everything else is the learned distribution.
+        If ``allowed_effects`` is provided, any effect outside that set is masked to -inf.
         """
         B = emb.shape[0]
         h = torch.tanh(self.decoder_init(emb)).unsqueeze(0).contiguous()
         prev = torch.full((B, 1), BOS_TOKEN, dtype=torch.long, device=emb.device)
         used = torch.zeros(B, NUM_EFFECTS + 1, dtype=torch.bool, device=emb.device)
+        if allowed_effects is not None:
+            allowed_indices = {SUPPORTED_EFFECTS.index(eff) for eff in allowed_effects if eff in SUPPORTED_EFFECTS}
+            for eff_idx in range(NUM_EFFECTS):
+                if eff_idx not in allowed_indices:
+                    used[:, eff_idx] = True
         done = torch.zeros(B, dtype=torch.bool, device=emb.device)
         seqs: list[list[int]] = [[] for _ in range(B)]
         probs: list[list[float]] = [[] for _ in range(B)]
@@ -225,11 +232,13 @@ class InverseFXNet(nn.Module):
         wet_audio: torch.Tensor,
         min_length: int = 1,
         max_length: int = NUM_EFFECTS,
+        allowed_effects: list[str] | set[str] | None = None,
     ) -> dict:
         """Decode an ordered chain {effect, parameters}. Parameters are the model outputs
         for the decoded effects (unrounded, so the predictor-only baseline is reproducible).
         Never fabricates an identity-EQ fallback: a valid chain needs >= min_length effects,
-        which constrained decoding guarantees."""
+        which constrained decoding guarantees. If ``allowed_effects`` is provided, effects
+        outside this set are masked to 0 presence probability and excluded from order decoding."""
         self.eval()
         with torch.no_grad():
             if dry_audio.ndim == 2:
@@ -238,8 +247,14 @@ class InverseFXNet(nn.Module):
                 wet_audio = wet_audio.unsqueeze(0)
             emb = self.encode(dry_audio, wet_audio)
             presence = torch.sigmoid(self.presence_head(emb))[0]
+            if allowed_effects is not None:
+                allowed_set = set(allowed_effects)
+                for e_idx, eff_name in enumerate(SUPPORTED_EFFECTS):
+                    if eff_name not in allowed_set:
+                        presence[e_idx] = 0.0
             params = self.param_head(emb)[0]
-            seqs, probs = self.decode_order(emb[:1], min_length=min_length, max_length=max_length)
+            seqs, probs = self.decode_order(emb[:1], min_length=min_length, max_length=max_length,
+                                            allowed_effects=allowed_effects)
         chain = []
         for tok in seqs[0]:
             name = SUPPORTED_EFFECTS[tok]

@@ -39,7 +39,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 import torch
 
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 from common.audio_types import EffectParameterSpec
 from common.config_loader import load_effects_config
 from common.fx_schema import FXChainValidator

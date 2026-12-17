@@ -6,6 +6,27 @@
 
 ---
 
+## ⚡ Quick Test Commands Reference (`test1` – `test10`)
+
+All 10 test audio pairs are in `sample/`. For full details, see [**`COMMANDS_README.md`**](./COMMANDS_README.md).
+
+| Test Name | Effects | Prediction Command | RL Execution Command |
+| :--- | :--- | :--- | :--- |
+| **`test1`** | `EQ` | `python3 predict_fx.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav` | `python3 rl/process_pair.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav --output results/test1_output.wav` |
+| **`test2`** | `Compressor` | `python3 predict_fx.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav` | `python3 rl/process_pair.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav --output results/test2_output.wav` |
+| **`test3`** | `Reverb` | `python3 predict_fx.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav` | `python3 rl/process_pair.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav --output results/test3_output.wav` |
+| **`test4`** | `EQ ➔ Comp` | `python3 predict_fx.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav` | `python3 rl/process_pair.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav --output results/test4_output.wav` |
+| **`test5`** | `Comp ➔ EQ` | `python3 predict_fx.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav` | `python3 rl/process_pair.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav --output results/test5_output.wav` |
+| **`test6`** | `Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav` | `python3 rl/process_pair.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav --output results/test6_output.wav` |
+| **`test7`** | `EQ ➔ Reverb` | `python3 predict_fx.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav` | `python3 rl/process_pair.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav --output results/test7_output.wav` |
+| **`test8`** ★ | `EQ ➔ Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav` | `python3 rl/process_pair.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav --output results/test8_output.wav` |
+| **`test9`** | `Comp ➔ EQ ➔ Reverb` | `python3 predict_fx.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav` | `python3 rl/process_pair.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav --output results/test9_output.wav` |
+| **`test10`** | `EQ ➔ Comp ➔ Reverb` | `python3 predict_fx.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav` | `python3 rl/process_pair.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav --output results/test10_output.wav` |
+
+*For Cold-Start (sequential multi-step execution from scratch), add `--cold-start` to any RL command above.*
+
+---
+
 > [!IMPORTANT]  
 > **Scope Notice (MVP Stage):**  
 > This repository contains only the **DAPN MVP** (differentiable audio processing network, canonical FX schema, parameter mapping, and unit tests).  

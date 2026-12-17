@@ -31,7 +31,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 import torch
 
-from audio_io import generate_test_tone, load_audio, save_audio
+from routefiles.audio_io import generate_test_tone, load_audio, save_audio
 from dapn.dapn import DAPN
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")

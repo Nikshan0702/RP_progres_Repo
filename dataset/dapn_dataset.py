@@ -17,7 +17,7 @@ from typing import Any
 import torch
 from torch.utils.data import Dataset, DataLoader
 
-from audio_io import load_audio
+from routefiles.audio_io import load_audio
 
 ROOT = Path(__file__).resolve().parent.parent
 

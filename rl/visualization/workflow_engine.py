@@ -92,10 +92,11 @@ class WorkflowEngine:
         reported as incompatible; they are never loaded.
     """
 
-    def __init__(self, predictor_ckpt=DEFAULT_PREDICTOR_CKPT, grrl_ckpt=DEFAULT_GRRL_CKPT, device: str = "cpu") -> None:
+    def __init__(self, predictor_ckpt=DEFAULT_PREDICTOR_CKPT, grrl_ckpt=DEFAULT_GRRL_CKPT, device: str = "cpu", allowed_effects=None) -> None:
         self.device = torch.device(device)
         self.predictor_ckpt = Path(predictor_ckpt) if predictor_ckpt else None
         self.grrl_ckpt = Path(grrl_ckpt) if grrl_ckpt else None
+        self.allowed_effects = allowed_effects
         self.stages = {
             st["id"]: {"id": st["id"], "name": st["name"], "title": st["title"], "description": st["description"],
                        "status": "pending", "message": "Awaiting execution", "timestamp": None, "data": {}}
@@ -163,13 +164,14 @@ class WorkflowEngine:
                 self.env = GRRLEnv(predictor_checkpoint=predictor_path, device=str(self.device), **env_kw,
                                    max_chain_length=DEFAULT_MAX_CHAIN_LENGTH, step_penalty=DEFAULT_STEP_PENALTY,
                                    target_threshold_loss=DEFAULT_TARGET_LOSS_THRESHOLD, sample_rate=DEFAULT_SAMPLE_RATE,
-                                   audio_duration_sec=DEFAULT_AUDIO_DURATION)
+                                   audio_duration_sec=DEFAULT_AUDIO_DURATION, allowed_effects=self.allowed_effects)
                 self.predictor_available = predictor_path is not None
             except Exception as exc:  # incompatible/legacy predictor: cold-start still possible
                 self.predictor_error = f"{type(exc).__name__}: {exc}"
                 self.env = GRRLEnv(predictor_checkpoint=None, device=str(self.device), **env_kw, max_chain_length=DEFAULT_MAX_CHAIN_LENGTH,
                                    step_penalty=DEFAULT_STEP_PENALTY, target_threshold_loss=DEFAULT_TARGET_LOSS_THRESHOLD,
-                                   sample_rate=DEFAULT_SAMPLE_RATE, audio_duration_sec=DEFAULT_AUDIO_DURATION)
+                                   sample_rate=DEFAULT_SAMPLE_RATE, audio_duration_sec=DEFAULT_AUDIO_DURATION,
+                                   allowed_effects=self.allowed_effects)
                 self.predictor_available = False
             self.agent = GRRLAgent(obs_dim=self.env.obs_dim, num_actions=self.env.num_actions, device=str(self.device))
             if self.backend_error:     # checkpoint was unreadable/incompatible (recorded above)
@@ -213,16 +215,19 @@ class WorkflowEngine:
 
     # ------------------------------------------------------------------
     def initialize_session(self, dry_path, wet_path, mode: str = "real", use_warm_start: bool = False,
-                           max_steps: int = DEFAULT_MAX_CHAIN_LENGTH, deterministic: bool = True) -> dict[str, Any]:
+                           max_steps: int = DEFAULT_MAX_CHAIN_LENGTH, deterministic: bool = True,
+                           initial_chain: list[dict] | None = None) -> dict[str, Any]:
         """Stages 1-2. ``mode='real'`` NEVER falls back to demo: it raises RealBackendUnavailable."""
         if mode not in ("real", "demo"):
             raise ValueError("mode must be 'real' or 'demo'")
         self.reset_session()
         self.requested_mode = mode
+        if initial_chain is not None:
+            use_warm_start = True
         if mode == "real":
             if not self.has_real_agent:
                 raise RealBackendUnavailable(f"Real RL execution requested but backend unavailable: {self.backend_error}")
-            if use_warm_start and not self.predictor_available:
+            if use_warm_start and initial_chain is None and not self.predictor_available:
                 raise RealBackendUnavailable(f"Warm start requested but predictor unavailable: {self.predictor_error}")
         self.mode = mode
         self.warm_started = bool(use_warm_start) and mode == "real"
@@ -252,7 +257,8 @@ class WorkflowEngine:
                                                               duration=float(get_max_duration_seconds()))
             if mode == "real":
                 self.env.max_episode_steps = max(self.max_steps, self.env.min_chain_length, 1)
-                self.obs, self.info = self.env.reset(self.dry_tensor, self.wet_tensor, use_warm_start=self.warm_started)
+                self.obs, self.info = self.env.reset(self.dry_tensor, self.wet_tensor, use_warm_start=self.warm_started,
+                                                     initial_chain=initial_chain)
                 self.dry_loss = float(self.info["dry_loss"])
                 self.start_loss = float(self.info["start_loss"])
                 self.predictor_loss = self.info["predictor_loss"]

@@ -67,6 +67,8 @@ def process_audio_pair(
     predictor_ckpt: str | None = None,
     grrl_ckpt: str | None = None,
     step_images: bool = True,
+    allowed_effects: list[str] | None = None,
+    initial_chain: list[dict] | None = None,
 ) -> dict:
     """Run full RL audio processing on dry/wet pair."""
     dry_p = Path(dry_path)
@@ -86,11 +88,17 @@ def process_audio_pair(
     print(f" Output Target:   {out_p}")
     print(f" Mode:            {mode.upper()}{' (SIMULATED - no audio is synthesized)' if mode == 'demo' else ''}")
     print(f" Max Steps:       {max_steps}")
-    print(f" M2 Warm-Start:   {use_warm_start}")
+    print(f" M2 Warm-Start:   {use_warm_start or (initial_chain is not None)}")
+    if initial_chain:
+        print(f" Initial Chain:   Loaded from JSON ({len(initial_chain)} effects)")
+    if allowed_effects:
+        print(f" Allowed Effects: {', '.join(allowed_effects)}")
     print("-" * 78)
 
     t0 = time.time()
     kw = {k: v for k, v in (('predictor_ckpt', predictor_ckpt), ('grrl_ckpt', grrl_ckpt)) if v}
+    if allowed_effects:
+        kw['allowed_effects'] = allowed_effects
     engine = WorkflowEngine(**kw)
 
     # Stage 1 & 2: Upload & Preprocessing
@@ -99,8 +107,9 @@ def process_audio_pair(
         dry_path=dry_p,
         wet_path=wet_p,
         mode=mode,
-        use_warm_start=use_warm_start,
+        use_warm_start=use_warm_start or (initial_chain is not None),
         max_steps=max_steps,
+        initial_chain=initial_chain,
     )
 
     init_loss = summary["start_loss"]
@@ -183,11 +192,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Execute DAPN RL Audio Processing on a Dry + Wet pair")
     parser.add_argument("--dry", type=str, required=True, help="Path to input Dry WAV file")
     parser.add_argument("--wet", "--target", type=str, required=True, dest="wet", help="Path to target Wet reference WAV file")
-    parser.add_argument("--output", type=str, default="audio/rl_synthesized_output.wav", help="Destination path for synthesized WAV")
+    parser.add_argument("--output", type=str, default="results/rl_synthesized_output.wav", help="Destination path for synthesized WAV")
     parser.add_argument("--mode", type=str, choices=["real", "demo"], default="real", help="Execution mode ('real' or 'demo')")
-    parser.add_argument("--warm-start", action="store_true", help="Start from the predictor's chain; reports RL change vs predictor-only")
+    parser.add_argument("--warm-start", action="store_true", default=True, help="Start from the predictor's chain (default: True)")
+    parser.add_argument("--cold-start", action="store_false", dest="warm_start", help="Start from empty chain instead of predictor")
     parser.add_argument("--no-step-images", action="store_true", help="skip the per-step PNG export")
-    parser.add_argument("--predictor-ckpt", default=None); parser.add_argument("--grrl-ckpt", default=None)
+    parser.add_argument("--allowed-effects", nargs="+", default=["EQ", "Compressor", "Reverb"],
+                        help="Constrain prediction warm-start and RL actions (default: EQ Compressor Reverb)")
+    parser.add_argument("--initial-chain", type=str, default=None,
+                        help="Path to JSON file containing the chain (e.g. from predict_fx --export-json)")
+    parser.add_argument("--predictor-ckpt", default="checkpoints_v2/best_model.pth")
+    parser.add_argument("--grrl-ckpt", default="checkpoints_v2/grrl_warm_edit/best_grrl_model.pth")
     parser.add_argument("--max-steps", type=int, default=8, help="Maximum sequential actions before termination")
     args = parser.parse_args()
 
@@ -199,16 +214,32 @@ def main() -> None:
 
 
 def run(args) -> dict:
+    initial_chain_data = None
+    if args.initial_chain:
+        import json
+        with open(args.initial_chain, "r") as f:
+            raw = json.load(f)
+            initial_chain_data = raw["chain"] if isinstance(raw, dict) and "chain" in raw else raw
+
+    grrl_ckpt = args.grrl_ckpt
+    # Auto-switch to cold-start checkpoint if in cold-start mode
+    if not args.warm_start and initial_chain_data is None:
+        cold_path = Path("checkpoints_v2/grrl_cold_edit/best_grrl_model.pth")
+        if cold_path.exists() and grrl_ckpt == "checkpoints_v2/grrl_warm_edit/best_grrl_model.pth":
+            grrl_ckpt = str(cold_path)
+
     return process_audio_pair(
         dry_path=args.dry,
         wet_path=args.wet,
         output_path=args.output,
         mode=args.mode,
-        use_warm_start=args.warm_start,
+        use_warm_start=args.warm_start or (initial_chain_data is not None),
         max_steps=args.max_steps,
         predictor_ckpt=args.predictor_ckpt,
-        grrl_ckpt=args.grrl_ckpt,
+        grrl_ckpt=grrl_ckpt,
         step_images=not args.no_step_images,
+        allowed_effects=args.allowed_effects,
+        initial_chain=initial_chain_data,
     )
 
 

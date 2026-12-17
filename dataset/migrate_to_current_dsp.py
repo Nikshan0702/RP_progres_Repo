@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 from common.config_loader import get_sample_rate
 from common.losses import MultiResolutionSTFTLoss
 from dapn.dapn import DAPN

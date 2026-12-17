@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from audio_io import load_audio
+from routefiles.audio_io import load_audio
 from rl.grrl_agent import GRRLAgent
 from rl.visualization.chart_exporter import export_svg_charts
 from rl.visualization.config import DEFAULT_PRESETS

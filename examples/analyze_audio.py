@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 
-from audio_io import load_audio
+from routefiles.audio_io import load_audio
 
 
 def extract_audio_features(audio: torch.Tensor, sr: int, file_path: Path) -> dict:

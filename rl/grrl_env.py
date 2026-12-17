@@ -55,11 +55,13 @@ class GRRLEnv:
     def __init__(self,predictor_checkpoint=None,device='cpu',max_chain_length=None,
                  min_chain_length=None,allow_repeated_effects=None,step_penalty=.05,
                  target_threshold_loss=.40,sample_rate=None,audio_duration_sec=2.,
-                 pta_taste_dim=16,max_episode_steps=24,length_penalty=.02,failure_mode='raise',failure_penalty=1.,allow_param_edits=False,edit_range=.25):
+                 pta_taste_dim=16,max_episode_steps=24,length_penalty=.02,failure_mode='raise',failure_penalty=1.,allow_param_edits=False,edit_range=.25,
+                 allowed_effects=None):
         if failure_mode not in ('raise','penalty'):raise ValueError("failure_mode must be 'raise' or 'penalty'")
         self.failure_mode=failure_mode;self.failure_penalty=float(failure_penalty)
         if not 0<edit_range<=.5:raise ValueError('edit_range must be in (0, 0.5]')
         self.allow_param_edits=bool(allow_param_edits);self.edit_range=float(edit_range)
+        self.allowed_effects=set(allowed_effects) if allowed_effects is not None else None
         self.device=torch.device(device)
         cfg=dict(load_system_config()['chain'])
         for name,value in [('max_chain_length',max_chain_length),('min_chain_length',min_chain_length),('allow_repeated_effects',allow_repeated_effects)]:
@@ -91,13 +93,17 @@ class GRRLEnv:
         self.current_step=0;self.current_loss=0.;self.initial_loss=0.;self.start_loss=0.;self.predictor_loss=None
         self._done=True
 
-    def reset(self,dry_audio,target_audio,use_warm_start=False,pta_taste=None):
+    def reset(self,dry_audio,target_audio,use_warm_start=False,pta_taste=None,initial_chain=None):
         dry,wet=prepare_audio_pair(dry_audio,target_audio,device=self.device,sample_rate=self.sample_rate,duration=self.audio_duration_sec)
-        if use_warm_start and self.predictor is None:raise ValueError('Warm-start requires an ordered predictor checkpoint')
-        chain=[]
+        if initial_chain is not None:
+            use_warm_start = True
+            chain = copy.deepcopy(initial_chain)
+        else:
+            if use_warm_start and self.predictor is None:raise ValueError('Warm-start requires an ordered predictor checkpoint')
+            chain=[]
         with torch.no_grad():
-            if use_warm_start:
-                chain=self.predictor.predict_chain(dry,wet,min_length=self.min_chain_length,max_length=self.max_chain_length)['chain']
+            if use_warm_start and initial_chain is None:
+                chain=self.predictor.predict_chain(dry,wet,min_length=self.min_chain_length,max_length=self.max_chain_length,allowed_effects=self.allowed_effects)['chain']
             current=self.dapn.process(dry,{'chain':chain}) if chain else dry.clone()
             if not torch.isfinite(current).all():raise RuntimeError('Nonfinite warm-start rendering')
             initial=float(self.loss_fn(dry,wet));start=float(self.loss_fn(current,wet))
@@ -116,6 +122,9 @@ class GRRLEnv:
         mask[7]=n>=self.min_chain_length;mask[8]=n>0
         present={step['effect'] for step in self.current_chain}
         for i,name in enumerate(SUPPORTED_EFFECTS):
+            if self.allowed_effects is not None and name not in self.allowed_effects:
+                mask[i]=False
+                continue
             add_ok=n<self.max_chain_length and (self.allow_repeated_effects or name not in present)
             edit_ok=self.allow_param_edits and name in present
             mask[i]=add_ok or edit_ok

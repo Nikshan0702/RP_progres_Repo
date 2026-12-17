@@ -3,7 +3,7 @@ import struct
 import numpy as np
 import pytest
 import torch
-from audio_io import load_audio, save_audio
+from routefiles.audio_io import load_audio, save_audio
 
 SR = 44100
 

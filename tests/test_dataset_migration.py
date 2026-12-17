@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from audio_io import load_audio
+from routefiles.audio_io import load_audio
 from common.losses import MultiResolutionSTFTLoss
 from dapn.dapn import DAPN
 from dataset import migrate_to_current_dsp as mig

@@ -31,7 +31,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 
-from audio_io import save_audio
+from routefiles.audio_io import save_audio
 from common.config_loader import load_effects_config, get_sample_rate
 from common.parameter_mapper import ParameterMapper
 from common.audio_types import EffectParameterSpec

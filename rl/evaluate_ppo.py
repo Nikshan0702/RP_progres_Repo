@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
 
 import torch
 
-from audio_io import load_audio
+from routefiles.audio_io import load_audio
 from dataset.dapn_dataset import DAPNSyntheticDataset, PARAM_SCHEMA, SUPPORTED_EFFECTS
 from rl.dapn_env import AudioFXEnv
 from rl.ppo_agent import PPOAgent

@@ -1,261 +1,174 @@
-# DAPN & RL Execution Commands Reference Manual
+# Simple Execution Commands Guide (Test Files 1 – 10)
 
-This guide contains the complete command-line interface (CLI) reference for running:
-1. **DAPN Proof Suite**: Processing test audio through each DAPN effect individually and extracting acoustic verification metrics.
-2. **Inverse FX Chain Predictor**: Detecting audio effect chains and predicting knob parameters (normalized and physical DSP values).
-3. **Reinforcement Learning Agent (GRRL)**: Running goal-oriented RL reconstruction to match wet audio.
-4. **Audio Analysis & Diagnostics**: Extracting dynamic and spectral metrics from audio files.
-5. **Autograd & Unit Verification**: Validating differentiability and DSP behavior.
+> **Quick Summary:**  
+> All 10 test audio pairs are in the `sample/` folder.  
+> You can run **Prediction** (Module 2) or **RL Execution** (Module 3) for any sample with 1 simple line.
 
 ---
 
-## Quick Navigation
+## 📋 Quick Cheat Sheet (Test File & Effects)
 
-- [1. DAPN Proof Suite (All 7 Effects)](#1-dapn-proof-suite-all-7-effects)
-- [2. Apply Individual DAPN Effects (One by One)](#2-apply-individual-dapn-effects-one-by-one)
-- [3. Predict FX Chain & Knob Values (InverseFXNet)](#3-predict-fx-chain--knob-values-inversefxnet)
-- [4. Execute RL Agent (GRRL Reconstruction)](#4-execute-rl-agent-grrl-reconstruction)
-- [5. Audio Signal & Acoustic Feature Extraction](#5-audio-signal--acoustic-feature-extraction)
-- [6. Mathematical & Differentiability Checks](#6-mathematical--differentiability-checks)
-- [7. Directory & Output Structure](#7-directory--output-structure)
-
----
-
-## 1. DAPN Proof Suite (All 7 Effects)
-
-Run the all-in-one verification script to process clean dry audio through all 7 DAPN effects (`EQ`, `Compressor`, `Delay`, `Reverb`, `Distortion`, `Chorus`, `Flanger`), verify finite math, compute Multi-Resolution STFT distance, and export 7 WAV files and a JSON report:
-
-```bash
-python3 prove_dapn_all_effects.py \
-  --input Testing/clear_test_dry.wav \
-  --output-dir results/dapn_proof
-```
-
-### What this produces:
-- `results/dapn_proof/dapn_eq.wav`
-- `results/dapn_proof/dapn_compressor.wav`
-- `results/dapn_proof/dapn_delay.wav`
-- `results/dapn_proof/dapn_reverb.wav`
-- `results/dapn_proof/dapn_distortion.wav`
-- `results/dapn_proof/dapn_chorus.wav`
-- `results/dapn_proof/dapn_flanger.wav`
-- `results/dapn_proof/dapn_proof_summary.json` (Full metric report)
+| Test File Name | Audio Effects Included | What It Demonstrates |
+| :--- | :--- | :--- |
+| **`test1`** | **EQ Only** | Frequency & tonal presence boost |
+| **`test2`** | **Compressor Only** | Dynamic range punch & leveling |
+| **`test3`** | **Reverb Only** | Room space & acoustic decay |
+| **`test4`** | **EQ ➔ Compressor** | Tonal shaping into dynamic compression |
+| **`test5`** | **Compressor ➔ EQ** | Dynamic control then presence boost |
+| **`test6`** | **Compressor ➔ Reverb** | Tamed dynamics into ambient space |
+| **`test7`** | **EQ ➔ Reverb** | Frequency-tailored reverberation |
+| **`test8`** ★ *(Recommended for Panel)* | **EQ ➔ Compressor ➔ Reverb** | **The Full 3-Effect Mixing Trinity** |
+| **`test9`** | **Compressor ➔ EQ ➔ Reverb** | Vocal polish chain |
+| **`test10`** | **EQ ➔ Compressor ➔ Reverb** | Aggressive punch & spacious decay |
 
 ---
 
-## 2. Apply Individual DAPN Effects (One by One)
+## 🚀 Simple Copy-and-Paste Commands for Each Test File
 
-Use `examples/apply_fx.py` to process dry audio through any individual effect with custom output destinations.
-
-### Reverb Only
+### `test1` (EQ Only)
 ```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Reverb \
-  --output results/fx_reverb.wav
-```
+# Predict:
+python3 predict_fx.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav
 
-### Delay Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Delay \
-  --output results/fx_delay.wav
-```
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav --output results/test1_output.wav
 
-### EQ Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects EQ \
-  --output results/fx_eq.wav
-```
-
-### Compressor Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Compressor \
-  --output results/fx_compressor.wav
-```
-
-### Chorus Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Chorus \
-  --output results/fx_chorus.wav
-```
-
-### Distortion Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Distortion \
-  --output results/fx_distortion.wav
-```
-
-### Flanger Only
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects Flanger \
-  --output results/fx_flanger.wav
-```
-
-### Chaining Multiple Effects (e.g. EQ + Compressor + Reverb)
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --effects EQ Compressor Reverb \
-  --output results/fx_chain_output.wav
-```
-
-### Applying Built-in Presets
-Presets: `ambient_space`, `rock_drive`, `clean_chorus`, `vocal_polish`
-```bash
-python3 examples/apply_fx.py \
-  --input Testing/clear_test_dry.wav \
-  --preset ambient_space \
-  --output results/fx_ambient_preset.wav
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test1_dry.wav --wet sample/test1_wet.wav --cold-start --output results/test1_cold.wav
 ```
 
 ---
 
-## 3. Predict FX Chain & Knob Values (InverseFXNet)
-
-### Predict Complete Chain & Order Sequence
-Evaluates the (Dry, Wet) audio pair, decodes effect presence, order sequence, and knob settings:
-
+### `test2` (Compressor Only)
 ```bash
-python3 predict_fx.py \
-  --dry Testing/clear_test_dry.wav \
-  --wet results/dapn_proof/dapn_reverb.wav \
-  --checkpoint checkpoints_v2/best_model.pth
-```
+# Predict:
+python3 predict_fx.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav
 
-### Inspect Specific Effect Knobs (Normalized & Physical Units)
-Isolates a specific effect and prints its knob values with unit conversions (dB, Hz, ms, ratio):
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav --output results/test2_output.wav
 
-```bash
-python3 predict_fx.py \
-  --dry Testing/clear_test_dry.wav \
-  --wet results/dapn_proof/dapn_reverb.wav \
-  --effect Reverb \
-  --checkpoint checkpoints_v2/best_model.pth
-```
-*(Options for `--effect`: `EQ`, `Compressor`, `Delay`, `Reverb`, `Distortion`, `Chorus`, `Flanger`)*
-
----
-
-## 4. Execute RL Agent (GRRL Reconstruction)
-
-Executes the Graph-Generating Reinforcement Learning (GRRL) agent to iteratively match the target wet sound.
-
-### Standard Execution (Warm-Start with Predictor Baseline)
-```bash
-python3 rl/process_pair.py \
-  --dry Testing/clear_test_dry.wav \
-  --wet Testing/clear_test_wet.wav \
-  --output results/clear_test_output.wav \
-  --warm-start \
-  --max-steps 10 \
-  --predictor-ckpt checkpoints_v2/best_model.pth \
-  --grrl-ckpt checkpoints_v2/grrl_warm_edit/best_grrl_model.pth
-```
-
-### Fast Execution (Skip Per-Step PNG Generation)
-```bash
-python3 rl/process_pair.py \
-  --dry Testing/clear_test_dry.wav \
-  --wet Testing/clear_test_wet.wav \
-  --output results/clear_test_output.wav \
-  --warm-start \
-  --max-steps 10 \
-  --no-step-images \
-  --predictor-ckpt checkpoints_v2/best_model.pth \
-  --grrl-ckpt checkpoints_v2/grrl_warm_edit/best_grrl_model.pth
-```
-
-### RL Output Files Generated:
-1. `results/clear_test_output.wav` (Synthesized audio)
-2. `results/clear_test_output_details.json` (Per-step action & loss trajectory report)
-3. `results/clear_test_output_charts.svg` (High-resolution loss & reward analytics vector chart)
-4. `results/clear_test_output_steps/` (Step-by-step waveform/spectrogram diagnostic PNGs)
-
----
-
-## 5. Audio Signal & Acoustic Feature Extraction
-
-### Comprehensive Feature Extraction (Pure PyTorch)
-Extracts Peak dBFS, RMS dBFS, Crest Factor, Zero Crossing Rate, Active/Silence ratio, and Spectral Centroid:
-
-```bash
-python3 examples/analyze_audio.py \
-  --input results/dapn_proof/dapn_reverb.wav \
-  --output results/reverb_acoustic_features.json
-```
-
-### Process Preset & Generate Signal Quality Report
-```bash
-python3 examples/process_file.py \
-  --input Testing/clear_test_dry.wav \
-  --output results/dapn_processed.wav \
-  --preset full_chain \
-  --report results/dapn_full_chain_report.json
-```
-*(Preset choices: `full_chain`, `reverb_only`, `delay_only`, `comp_only`, `eq_only`)*
-
----
-
-## 6. Mathematical & Differentiability Checks
-
-### Autograd Gradient Backpropagation Test
-Verifies that gradients pass non-zero through all DSP components without exploding or vanishing:
-```bash
-python3 examples/run_basic_dapn.py
-```
-
-### Differentiable Parameter Optimization (Gradient Descent Match)
-Proves that DAPN parameters smoothly converge toward a target sound via Adam optimizer and Multi-Resolution STFT Loss:
-```bash
-python3 examples/optimize_fx_match.py \
-  --input Testing/clear_test_dry.wav \
-  --steps 30 \
-  --lr 0.04
-```
-
-### Run Full Test Suite (Pytest)
-Executes all 78 tests covering DSP equations, chain non-commutativity, and Autograd graphs:
-```bash
-pytest tests/test_gradients.py tests/test_fx_chain.py tests/test_eq.py tests/test_compressor.py tests/test_delay.py tests/test_reverb.py -v
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test2_dry.wav --wet sample/test2_wet.wav --cold-start --output results/test2_cold.wav
 ```
 
 ---
 
-## 7. Directory & Output Structure
+### `test3` (Reverb Only)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav
 
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav --output results/test3_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test3_dry.wav --wet sample/test3_wet.wav --cold-start --output results/test3_cold.wav
 ```
-RP2_A/
-├── checkpoints_v2/
-│   ├── best_model.pth                      # InverseFXNet checkpoint (v2)
-│   └── grrl_warm_edit/
-│       └── best_grrl_model.pth             # Trained GRRL agent checkpoint
-├── Testing/
-│   ├── clear_test_dry.wav                  # Input clean dry audio
-│   └── clear_test_wet.wav                  # Reference wet target audio
-├── results/
-│   ├── dapn_proof/                         # Output of prove_dapn_all_effects.py
-│   │   ├── dapn_eq.wav
-│   │   ├── dapn_compressor.wav
-│   │   ├── dapn_delay.wav
-│   │   ├── dapn_reverb.wav
-│   │   ├── dapn_distortion.wav
-│   │   ├── dapn_chorus.wav
-│   │   ├── dapn_flanger.wav
-│   │   └── dapn_proof_summary.json
-│   ├── clear_test_output.wav               # Output from RL agent
-│   ├── clear_test_output_details.json      # Step-by-step metrics
-│   ├── clear_test_output_charts.svg        # SVG analytics charts
-│   └── clear_test_output_steps/            # Per-step PNGs
+
+---
+
+### `test4` (EQ $\rightarrow$ Compressor)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav --output results/test4_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test4_dry.wav --wet sample/test4_wet.wav --cold-start --output results/test4_cold.wav
 ```
+
+---
+
+### `test5` (Compressor $\rightarrow$ EQ)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav --output results/test5_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test5_dry.wav --wet sample/test5_wet.wav --cold-start --output results/test5_cold.wav
+```
+
+---
+
+### `test6` (Compressor $\rightarrow$ Reverb)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav --output results/test6_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test6_dry.wav --wet sample/test6_wet.wav --cold-start --output results/test6_cold.wav
+```
+
+---
+
+### `test7` (EQ $\rightarrow$ Reverb)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav --output results/test7_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test7_dry.wav --wet sample/test7_wet.wav --cold-start --output results/test7_cold.wav
+```
+
+---
+
+### `test8` (EQ $\rightarrow$ Compressor $\rightarrow$ Reverb) ★ BEST FOR EVALUATION PANEL
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav
+
+# RL Execute (Warm-Start - fast 85% loss drop):
+python3 rl/process_pair.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav --output results/test8_output.wav
+
+# RL Execute (Cold-Start - shows multi-step loss drop across 4 steps):
+python3 rl/process_pair.py --dry sample/test8_dry.wav --wet sample/test8_wet.wav --cold-start --output results/test8_cold.wav
+```
+
+---
+
+### `test9` (Compressor $\rightarrow$ EQ $\rightarrow$ Reverb)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav --output results/test9_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test9_dry.wav --wet sample/test9_wet.wav --cold-start --output results/test9_cold.wav
+```
+
+---
+
+### `test10` (EQ $\rightarrow$ Compressor $\rightarrow$ Reverb)
+```bash
+# Predict:
+python3 predict_fx.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav
+
+# RL Execute (Warm-Start):
+python3 rl/process_pair.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav --output results/test10_output.wav
+
+# RL Execute (Cold-Start - from scratch):
+python3 rl/process_pair.py --dry sample/test10_dry.wav --wet sample/test10_wet.wav --cold-start --output results/test10_cold.wav
+```
+
+---
+
+## 📁 Where Outputs Are Saved
+
+After executing any command, your outputs are in `results/`:
+1. **Audio File (`.wav`)**: `results/<test_name>_output.wav` (Play to hear matched audio)
+2. **Chart Graph (`.svg`)**: `results/<test_name>_output_charts.svg` (Open in browser to see loss curve)
+3. **Metrics Report (`.json`)**: `results/<test_name>_output.json` (Exact step loss and reward numbers)
+4. **Ground-Truth Truth File**: `sample/<test_name>_truth.json` (The true parameters to compare against)

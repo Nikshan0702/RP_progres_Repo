@@ -1,56 +1,60 @@
 # ============================================================
-# Python & Byte-compiled files
+# Python
 # ============================================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 build/
-develop-eggs/
 dist/
-downloads/
+develop-eggs/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
-var/
 wheels/
 share/python-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
+.installed.cfg
 MANIFEST
+pip-wheel-metadata/
 
 # ============================================================
-# Virtual Environments
+# Virtual environments & secrets
 # ============================================================
-.env
-.venv
-env/
+.venv/
 venv/
+env/
 ENV/
 env.bak/
 venv.bak/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 
 # ============================================================
-# Unit Tests & Coverage
+# Tests, coverage, caches
 # ============================================================
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
 .coverage
 .coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
 htmlcov/
+coverage.xml
+nosetests.xml
 test_results.xml
+*.cover
+.cache
 
 # ============================================================
-# IDEs & System Files
+# Editors, OS, notebooks
 # ============================================================
 .vscode/
 .idea/
@@ -58,31 +62,53 @@ test_results.xml
 *.swo
 *~
 .DS_Store
-.DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
 ehthumbs.db
 Thumbs.db
-.ipynb_checkpoints
+.ipynb_checkpoints/
 
 # ============================================================
-# Model Checkpoints & Large Weights
+# Claude Code local files
+# ============================================================
+.claude/settings.local.json
+
+# ============================================================
+# Model checkpoints, weights, experiment logs
 # ============================================================
 checkpoints/
+checkpointsNew/
+checkpoints_v2/
+checkpoints_v2_smoke/
 weights/
+wandb/
+runs/
+lightning_logs/
+logs/
+*.log
 *.pt
 *.pth
 *.ckpt
 *.onnx
 *.safetensors
-wandb/
-runs/
-logs/
-*.log
+*.npz
+*.npy
 
 # ============================================================
-# Compressed Archives
+# Datasets & raw audio (tens of GB)
+# ============================================================
+musdb18hq/
+slakh_training_package/
+*slakh*/
+*Slakh*/
+**/newData/
+dataset/synthetic*/
+dataset/_pytest_migration/
+sample/
+
+# ============================================================
+# Archives & local bundles
 # ============================================================
 *.zip
 *.tar
@@ -90,25 +116,11 @@ logs/
 *.tgz
 *.7z
 *.rar
+routefiles/*.zip
 
 # ============================================================
-# Large Audio Datasets & Raw Stems (Over 40k+ files)
+# Generated audio / scratch output
 # ============================================================
-# Raw stems and external datasets
-musdb18hq/
-*slakh*/
-*Slakh*/
-slakh_training_package/newData/
-slakh_training_package/dataset/
-slakh_training_package/checkpoints/
-slakh_training_package/audio/
-**/newData/
-**/dataset/synthetic*/
-**/synthetic*/
-dataset/synthetic/
-dataset/synthetic_slakh/
-
-# Generated and temporary audio files
 *.wav
 *.flac
 *.mp3
@@ -120,18 +132,12 @@ output/
 outputs/
 temp/
 tmp/
+Testing/
+rl/visualization/temp/
+results/**/*.wav
+testFile_details.json
 
-# Whitelist small test audio files needed for repository tests
+# Small fixtures required by the test suite (already tracked)
 !audio/dry.wav
 !audio/wet.wav
-
-# ============================================================
-# Repair-branch artifacts (large / regenerable)
-# ============================================================
-checkpoints_v2/
-checkpoints_v2_smoke/
-dataset/synthetic_v2/
-dataset/synthetic_v2_smoke/
-dataset/_pytest_migration/
-results/**/*.wav
-rl/visualization/temp/
+!audio/testFile.wav
