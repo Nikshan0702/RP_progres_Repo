@@ -1,43 +1,88 @@
-# ============================================================
+# ==============================================================
+# RP2_A .gitignore
+# Layout: src/ (code)  config/  tests/  docs/  are tracked.
+#         data/  trained_models/  results/  are local only.
+# ==============================================================
+
+# --------------------------------------------------------------
+# Datasets and audio (data/ is tens of GB)
+# Only the three small demo/test files in data/test_audio are tracked.
+# --------------------------------------------------------------
+data/*
+!data/test_audio/
+data/test_audio/*
+!data/test_audio/dry.wav
+!data/test_audio/wet.wav
+!data/test_audio/testFile.wav
+
+# --------------------------------------------------------------
+# Trained models and checkpoints
+# --------------------------------------------------------------
+trained_models/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# --------------------------------------------------------------
+# Generated outputs and experiment logs
+# --------------------------------------------------------------
+results/*
+!results/.gitkeep
+src/rl/visualization/temp/
+outputs/
+runs/
+wandb/
+lightning_logs/
+logs/
+*.log
+test_results.xml
+TEST_RESULTS.md
+
+# Stand-alone Slakh package: keep its code, ignore its local data and outputs
+src/slakh_training_package/checkpoints/
+src/slakh_training_package/dataset/
+src/slakh_training_package/newData/
+
+# --------------------------------------------------------------
+# Audio and archives anywhere else (keep the repo small)
+# --------------------------------------------------------------
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.aif
+*.aiff
+*.m4a
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+# re-allow the tracked demo files (must come after *.wav)
+!data/test_audio/dry.wav
+!data/test_audio/wet.wav
+!data/test_audio/testFile.wav
+
+# --------------------------------------------------------------
 # Python
-# ============================================================
+# --------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 build/
 dist/
-develop-eggs/
-eggs/
-.eggs/
-parts/
-sdist/
-wheels/
-share/python-wheels/
 *.egg-info/
 *.egg
-.installed.cfg
-MANIFEST
-pip-wheel-metadata/
+.eggs/
 
-# ============================================================
-# Virtual environments & secrets
-# ============================================================
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-
-# ============================================================
-# Tests, coverage, caches
-# ============================================================
+# Tests, coverage and tool caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -48,92 +93,33 @@ venv.bak/
 .coverage.*
 htmlcov/
 coverage.xml
-nosetests.xml
-test_results.xml
-*.cover
-.cache
 
-# ============================================================
-# Editors, OS, notebooks
-# ============================================================
+# Virtual environments and secrets
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --------------------------------------------------------------
+# Editors, notebooks, OS files
+# --------------------------------------------------------------
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
+.ipynb_checkpoints/
 .DS_Store
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
 Thumbs.db
-.ipynb_checkpoints/
+ehthumbs.db
 
-# ============================================================
 # Claude Code local files
-# ============================================================
 .claude/settings.local.json
-
-# ============================================================
-# Model checkpoints, weights, experiment logs
-# ============================================================
-trained_models/
-weights/
-wandb/
-runs/
-lightning_logs/
-logs/
-*.log
-*.pt
-*.pth
-*.ckpt
-*.onnx
-*.safetensors
-*.npz
-*.npy
-
-# ============================================================
-# Datasets & raw audio (tens of GB)
-# ============================================================
-src/slakh_training_package/
-*slakh*/
-*Slakh*/
-**/newData/
-data/*
-
-# ============================================================
-# Archives & local bundles
-# ============================================================
-*.zip
-*.tar
-*.tar.gz
-*.tgz
-*.7z
-*.rar
-routefiles/*.zip
-
-# ============================================================
-# Generated audio / scratch output
-# ============================================================
-*.wav
-*.flac
-*.mp3
-*.ogg
-*.aif
-*.aiff
-*.m4a
-output/
-outputs/
-temp/
-tmp/
-src/rl/visualization/temp/
-results/*
-!results/.gitkeep
-testFile_details.json
-
-# Small fixtures required by the test suite (already tracked)
-!data/test_audio/
-data/test_audio/*
-!data/test_audio/dry.wav
-!data/test_audio/wet.wav
-!data/test_audio/testFile.wav
